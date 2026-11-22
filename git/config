@@ -13,6 +13,9 @@
 [includeIf "gitdir:~/Documents/work/clickhouse/"]
   path = configs/clickhouse.config
 
+[includeIf "gitdir:~/Documents/personal/"]
+  path = configs/personal.config
+
 
 [url "ssh://git@github.com/clickhouse/"]
   insteadOf = https://github.com/clickhouse/

@@ -106,4 +106,4 @@ isMac && type brew &>/dev/null && type gcloud &>/dev/null && source "$(brew --pr
 isMac && alias dragon='open -a yoink '
 
 
-alias cg="$HOME/Documents/work/clickhouse/cg-main/clickgresctl.sh"
+alias cg="dataplanectl cg"

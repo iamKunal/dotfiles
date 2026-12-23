@@ -16,7 +16,7 @@ Run it as yourself, not with `sudo`: it asks for your password when a step needs
 
 | Script | What it does |
 | --- | --- |
-| `setup_linux.sh` | Debian/Ubuntu only. Builds a metapackage from `linux/packages/kali-deb.ctl` and installs it, which pulls in the apt packages the dotfiles need (zsh included). Then installs Homebrew, if it is not there, and what `linux/packages/Brewfile` lists. |
+| `setup_linux.sh` | Debian/Ubuntu only. Builds a metapackage from each control file in `linux/packages/` and installs them, which pulls in their apt packages: `kali-deb.ctl` for what the dotfiles need (zsh included), `assaxor-dev-dependencies.ctl` for libraries needed to build software. Then installs Homebrew, if it is not there, and what `linux/packages/Brewfile` lists. |
 | `setup_mac.sh` | Installs what `mac/packages/Brewfile` lists. Needs Homebrew. |
 | `setup_common.sh` | Clones zplug into `~/.zplug`, creates the symlinks (`setup_links.sh`) and installs the zplug plugins. |
 
@@ -28,3 +28,13 @@ sudo chsh -s "$(command -v zsh)" "$USER"
 ```
 
 To add a package on Linux, add it to `linux/packages/Brewfile` and run `setup.sh` again. Use the `Depends` line in `linux/packages/kali-deb.ctl` instead for packages that have to come from apt, such as zsh itself and what Homebrew needs.
+
+## Agent accounts
+
+For an account that coding agents run as, set `AGENT_MODE_USER=1` (in that account's `~/.profile`, so every shell has it) and run `setup.sh` from the account's own clone. With it set:
+
+- `setup.sh` skips the packages: the account has no sudo and uses what the main user installed.
+- The git config and mackup links are not created.
+- Aliases that replace a real command (`ls`, `sudo`, `python`, `apt-get`) and GUI plugins are left out, so agents see stock behaviour.
+
+`AGENT_MODE_USER=0 zsh` gives a normal shell in such an account.

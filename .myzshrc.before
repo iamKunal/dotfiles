@@ -3,6 +3,11 @@ zmodload zsh/zprof
 
 function isLinux() { [[ $(uname) == 'Linux'  ]]; }
 function isMac()   { [[ $(uname) == 'Darwin' ]]; }
+# AGENT_MODE_USER=1 marks an account that coding agents run as. Set it in that
+# account's ~/.profile. It skips what an agent should not get: aliases that
+# replace a real command, GUI tools, and (in setup.sh) packages and the git
+# config. AGENT_MODE_USER=0 zsh gives a normal shell there.
+function isAgent() { [[ "${AGENT_MODE_USER:-}" == 1 ]]; }
 
 if [[ -f '/home/linuxbrew/.linuxbrew/bin/brew' ]]; then
   eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
@@ -15,7 +20,15 @@ if [[ -f '/opt/homebrew/bin/brew' ]]; then
 fi
 
 ## Brew Completions for installed formulae
-
+# Only when we own Homebrew. zsh refuses completion files that another user
+# owns and stops to ask at every start (compinit runs in .zshrc and again in
+# zplug), so on a machine where someone else owns Homebrew, leave them out.
 if type brew &>/dev/null; then
-  FPATH="$(brew --prefix)/share/zsh/site-functions:${FPATH}"
+  brew_site_functions="$(brew --prefix)/share/zsh/site-functions"
+  if [[ -O "$brew_site_functions" ]]; then
+    FPATH="$brew_site_functions:${FPATH}"
+  else
+    fpath=(${fpath:#$brew_site_functions})
+  fi
+  unset brew_site_functions
 fi

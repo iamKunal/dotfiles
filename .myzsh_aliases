@@ -14,14 +14,17 @@ export FZF_DEFAULT_OPTS='--reverse --height=20'
 # Working with dotfiles
 alias dotfiles='git -C "$ZFILES_HOME" '
 
+# Aliases that replace a real command are skipped in agent mode (isAgent):
+# agents expect the stock behaviour and output.
+
 # apt alias
-alias apt-get=apt
+isAgent || alias apt-get=apt
 
 
 alias py=ptpython
 alias py2=ptpython2
 alias py3=python3
-alias python=python3
+isAgent || alias python=python3
 
 #list top 10 biggest directories/files
 alias disten='du -ahd1 | sort -rh | head -n10 '
@@ -30,10 +33,10 @@ alias disten='du -ahd1 | sort -rh | head -n10 '
 alias ll="eza -l --git --time-style=long-iso --group-directories-first"
 alias l="eza -la --git --time-style=long-iso --group-directories-first"
 alias la="eza -lahg --git --time-style=long-iso --group-directories-first"
-alias ls="eza --group-directories-first"
+isAgent || alias ls="eza --group-directories-first"
 
 #SUDO ALIAS
-alias sudo='sudo -p "$(print -P "  %F{red}\ue0c2%f%K{016} sudo %k%F{red}\ue0c0%f%   %F{247}Please enter password for [%f%F{green}${USER}%f%F{247}] : %f%k\n")" '
+isAgent || alias sudo='sudo -p "$(print -P "  %F{red}\ue0c2%f%K{016} sudo %k%F{red}\ue0c0%f%   %F{247}Please enter password for [%f%F{green}${USER}%f%F{247}] : %f%k\n")" '
 
 #Download
 #alias download='aria2c -x16 $( xclip -selection c -o ) '

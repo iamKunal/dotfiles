@@ -134,7 +134,7 @@ zplug "MichaelAquilina/zsh-you-should-use"
 
 
 ### Install `dragon` for linux, make sure to install `libgtk-3-dev`
-isLinux && zplug "mwh/dragon", hook-build:"make install"
+isLinux && ! isAgent && zplug "mwh/dragon", hook-build:"make install"
 
 
 ZPLUG_LOG_LOAD_FAILURE=true

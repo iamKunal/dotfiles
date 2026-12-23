@@ -1,15 +1,20 @@
 #!/usr/bin/env bash
 # Linux packages, in two parts:
-#   1. apt: build the dotfiles metapackage from the deb control file and
-#      install it, which pulls in everything it depends on.
+#   1. apt: build a metapackage from each deb control file and install them,
+#      which pulls in everything they depend on.
 #   2. Homebrew: install it if needed, then install what the Brewfile lists.
 # Debian/Ubuntu only.
 
 set -euo pipefail
 
 ZFILES_HOME="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-DEB_CTL="$ZFILES_HOME/linux/packages/kali-deb.ctl"
-BREWFILE="$ZFILES_HOME/linux/packages/Brewfile"
+PACKAGES_DIR="$ZFILES_HOME/linux/packages"
+# One metapackage per control file.
+DEB_CTLS=(
+  "$PACKAGES_DIR/kali-deb.ctl"                  # what the dotfiles need
+  "$PACKAGES_DIR/assaxor-dev-dependencies.ctl"  # libraries for building software
+)
+BREWFILE="$PACKAGES_DIR/Brewfile"
 # Homebrew's standard Linux location; .myzshrc.before looks for it here.
 BREW_PREFIX=/home/linuxbrew/.linuxbrew
 
@@ -20,22 +25,25 @@ if ! command -v apt-get >/dev/null; then
   exit 1
 fi
 
-step 'Building the dotfiles metapackage'
-package="$(sed -n 's/^Package: *//p' "$DEB_CTL")"
+step 'Building the metapackages'
 build_dir="$(mktemp -d)"
 trap 'rm -rf "$build_dir"' EXIT
-# apt reads the deb as its own unprivileged user.
+# apt reads the debs as its own unprivileged user.
 chmod 755 "$build_dir"
 
-# A deb is a folder with DEBIAN/control in it; this one has nothing else.
-mkdir -p "$build_dir/pkg/DEBIAN"
-cp "$DEB_CTL" "$build_dir/pkg/DEBIAN/control"
-deb="$build_dir/$package.deb"
-dpkg-deb --build --root-owner-group "$build_dir/pkg" "$deb"
+# A deb is a folder with DEBIAN/control in it; these have nothing else.
+debs=()
+for ctl in "${DEB_CTLS[@]}"; do
+  package="$(sed -n 's/^Package: *//p' "$ctl")"
+  mkdir -p "$build_dir/$package/DEBIAN"
+  cp "$ctl" "$build_dir/$package/DEBIAN/control"
+  dpkg-deb --build --root-owner-group "$build_dir/$package" "$build_dir/$package.deb"
+  debs+=("$build_dir/$package.deb")
+done
 
-step "Installing $package and its dependencies"
+step 'Installing the metapackages and their dependencies'
 sudo apt-get update
-sudo apt-get install -y "$deb"
+sudo apt-get install -y "${debs[@]}"
 
 step 'Installing Homebrew'
 if [[ -x "$BREW_PREFIX/bin/brew" ]]; then

@@ -21,7 +21,8 @@ source "$ZFILES_HOME/.myzshrc.before"
 
 # zstyle ':completion:*:*:git:*' script /usr/local/etc/bash_completion.d/git-completion.bash
 fpath=(/usr/local/share/zsh-completions $fpath)
-autoload -U compinit && compinit
+# -i: skip completion folders zsh does not trust instead of stopping to ask.
+autoload -U compinit && compinit -i
 zmodload -i zsh/complist
 zstyle ':completion:*' menu select
 

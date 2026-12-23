@@ -10,10 +10,17 @@ LINKS=(
   .zshrc
   .vimrc.before
   .vimrc.after
-  .mackup.cfg
-  .mackup
-  git:.config/git
 )
+
+# An agent account (AGENT_MODE_USER=1) keeps its own git config and has no
+# use for mackup.
+if [[ "${AGENT_MODE_USER:-}" != 1 ]]; then
+  LINKS+=(
+    .mackup.cfg
+    .mackup
+    git:.config/git
+  )
+fi
 
 for entry in $LINKS; do
   src=${entry%%:*}

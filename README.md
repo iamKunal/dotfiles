@@ -22,6 +22,8 @@ Run it as yourself, not with `sudo`: it asks for your password when a step needs
 
 `setup.sh` picks the Linux or Mac script from the OS, then runs the common one.
 
+zsh does not read `~/.profile`. The linked `.zshenv` loads it once, so the PATH and environment set there also reach zsh.
+
 It does not change your login shell. To switch to zsh:
 ```shell
 sudo chsh -s "$(command -v zsh)" "$USER"

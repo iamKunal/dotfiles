@@ -7,6 +7,7 @@ REAL_DIR=$(dirname -- "$0:A")
 # src or src:dst (when target name differs).
 # src is relative to .zfiles, dst is relative to $HOME.
 LINKS=(
+  .zshenv
   .zshrc
   .vimrc.before
   .vimrc.after

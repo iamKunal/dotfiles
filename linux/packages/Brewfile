@@ -17,4 +17,4 @@ brew 'fnm'
 brew 'doppler'
 brew 'mise'
 brew 'awscli'
-brew 'azure/kubelogin/kubelogin'
+brew 'azure/kubelogin/kubelogin', trusted: true

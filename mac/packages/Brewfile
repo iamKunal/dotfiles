@@ -54,5 +54,6 @@ cask 'yoink'
 cask 'whatsapp'
 cask 'tailscale-app'
 cask 'calendr'
+cask 'secretive'
 mas 'Bandwidth+', id: 490461369
 

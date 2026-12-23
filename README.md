@@ -16,7 +16,7 @@ Run it as yourself, not with `sudo`: it asks for your password when a step needs
 
 | Script | What it does |
 | --- | --- |
-| `setup_linux.sh` | Debian/Ubuntu only. Builds a metapackage from `linux/packages/kali-deb.ctl` and installs it, which pulls in the packages the dotfiles need (zsh included). |
+| `setup_linux.sh` | Debian/Ubuntu only. Builds a metapackage from `linux/packages/kali-deb.ctl` and installs it, which pulls in the apt packages the dotfiles need (zsh included). Then installs Homebrew, if it is not there, and what `linux/packages/Brewfile` lists. |
 | `setup_mac.sh` | Installs what `mac/packages/Brewfile` lists. Needs Homebrew. |
 | `setup_common.sh` | Clones zplug into `~/.zplug`, creates the symlinks (`setup_links.sh`) and installs the zplug plugins. |
 
@@ -27,4 +27,4 @@ It does not change your login shell. To switch to zsh:
 sudo chsh -s "$(command -v zsh)" "$USER"
 ```
 
-To add a package on Linux, add it to the `Depends` line in `linux/packages/kali-deb.ctl` and run `setup.sh` again.
+To add a package on Linux, add it to `linux/packages/Brewfile` and run `setup.sh` again. Use the `Depends` line in `linux/packages/kali-deb.ctl` instead for packages that have to come from apt, such as zsh itself and what Homebrew needs.

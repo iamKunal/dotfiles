@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Linux packages, in two parts:
 #   1. apt: build a metapackage from each deb control file and install them,
-#      which pulls in everything they depend on.
+#      which pulls in everything they depend on. Microsoft's and Google's apt
+#      repositories are added first, for the cloud tools.
 #   2. Homebrew: install it if needed, then install what the Brewfile lists.
 # Debian/Ubuntu only.
 
@@ -14,6 +15,9 @@ DEB_CTLS=(
   "$PACKAGES_DIR/kali-deb.ctl"                  # what the dotfiles need
   "$PACKAGES_DIR/assaxor-dev-dependencies.ctl"  # libraries for building software
 )
+# Needs the vendor apt repositories below; left out if they cannot be added.
+CLOUD_CTL="$PACKAGES_DIR/assaxor-cloud-clis.ctl"   # az, gcloud
+APT_KEYRINGS=/etc/apt/keyrings
 BREWFILE="$PACKAGES_DIR/Brewfile"
 # Homebrew's standard Linux location; .myzshrc.before looks for it here.
 BREW_PREFIX=/home/linuxbrew/.linuxbrew
@@ -23,6 +27,39 @@ step() { printf '\n==> %s\n' "$*"; }
 if ! command -v apt-get >/dev/null; then
   echo 'error: setup_linux.sh needs apt (Debian/Ubuntu)' >&2
   exit 1
+fi
+
+# add_apt_repo NAME KEY_URL REPO_URL SUITE
+# Adds a vendor apt repository, trusted only for its own signing key.
+# Fails without changing anything if the repository has no such suite.
+add_apt_repo() {
+  local name="$1" key_url="$2" repo_url="$3" suite="$4"
+  local key="$APT_KEYRINGS/$name.asc"
+  local source="deb [arch=$(dpkg --print-architecture) signed-by=$key] $repo_url $suite main"
+
+  if ! curl -fsSLo /dev/null "$repo_url/dists/$suite/Release"; then
+    echo "warning: $repo_url has nothing for '$suite'" >&2
+    return 1
+  fi
+  if [[ ! -s "$key" ]]; then
+    sudo install -d -m 755 "$APT_KEYRINGS"
+    curl -fsSL "$key_url" | sudo tee "$key" >/dev/null
+    sudo chmod 644 "$key"
+  fi
+  echo "$source" | sudo tee "/etc/apt/sources.list.d/$name.list" >/dev/null
+  echo "$name: $repo_url $suite"
+}
+
+step 'Adding the apt repositories for az and gcloud'
+command -v curl >/dev/null || { sudo apt-get update; sudo apt-get install -y curl ca-certificates; }
+codename="$(. /etc/os-release && echo "${VERSION_CODENAME:-}")"
+if add_apt_repo azure-cli https://packages.microsoft.com/keys/microsoft.asc \
+     https://packages.microsoft.com/repos/azure-cli "$codename" &&
+   add_apt_repo google-cloud-sdk https://packages.cloud.google.com/apt/doc/apt-key.gpg \
+     https://packages.cloud.google.com/apt cloud-sdk; then
+  DEB_CTLS+=("$CLOUD_CTL")
+else
+  echo 'warning: skipping az and gcloud' >&2
 fi
 
 step 'Building the metapackages'

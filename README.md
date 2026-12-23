@@ -16,7 +16,7 @@ Run it as yourself, not with `sudo`: it asks for your password when a step needs
 
 | Script | What it does |
 | --- | --- |
-| `setup_linux.sh` | Debian/Ubuntu only. Builds a metapackage from each control file in `linux/packages/` and installs them, which pulls in their apt packages: `kali-deb.ctl` for what the dotfiles need (zsh included), `assaxor-dev-dependencies.ctl` for what is needed to build software (development headers and `rustup`). Then installs Homebrew, if it is not there, and what `linux/packages/Brewfile` lists. |
+| `setup_linux.sh` | Debian/Ubuntu only. Builds a metapackage from each control file in `linux/packages/` and installs them, which pulls in their apt packages: `kali-deb.ctl` for what the dotfiles need (zsh included), `assaxor-dev-dependencies.ctl` for what is needed to build software (development headers and `rustup`), `assaxor-cloud-clis.ctl` for `az` and `gcloud`, after adding Microsoft's and Google's apt repositories. Then installs Homebrew, if it is not there, and what `linux/packages/Brewfile` lists. |
 | `setup_mac.sh` | Installs what `mac/packages/Brewfile` lists. Needs Homebrew. |
 | `setup_common.sh` | Clones zplug into `~/.zplug`, creates the symlinks (`setup_links.sh`) and installs the zplug plugins. |
 

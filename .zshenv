@@ -15,3 +15,10 @@ if [[ -z "${ZFILES_PROFILE_LOADED:-}" && -r "$HOME/.profile" ]]; then
   # started from a bash login shell that has read it too.
   typeset -U path
 fi
+
+# Agent accounts have no browser. Set here, not in .zshrc, so that the
+# non-interactive shells agents run commands in get it too. Same test as
+# isAgent, which is only defined for interactive shells.
+if [[ "${AGENT_MODE_USER:-}" == 1 ]]; then
+  export CLICKGRESCTL_HEADLESS_LOGIN=1
+fi

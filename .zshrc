@@ -61,7 +61,7 @@ source "$ZFILES_HOME/.myzshrc.after"
 # To customize prompt, run `p10k configure` or edit ~/.p10k.zsh.
 [[ ! -f "$ZFILES_HOME/.p10k.zsh" ]] || source "$ZFILES_HOME/.p10k.zsh"
 
-export LANG=en_IN.UTF-8
+export LANG=en_US.UTF-8
 
 autoload -U +X bashcompinit && bashcompinit
 # complete -o nospace -C /usr/bin/terraform terraform

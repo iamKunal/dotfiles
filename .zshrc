@@ -62,6 +62,13 @@ source "$ZFILES_HOME/.myzshrc.after"
 # To customize prompt, run `p10k configure` or edit ~/.p10k.zsh.
 [[ ! -f "$ZFILES_HOME/.p10k.zsh" ]] || source "$ZFILES_HOME/.p10k.zsh"
 
+# Agent accounts: the user name and a robot after the OS logo, so it is
+# obvious whose shell this is. Set here because `p10k configure` rewrites
+# .p10k.zsh. ${P9K_CONTENT} is the logo itself.
+if isAgent; then
+  typeset -g POWERLEVEL9K_OS_ICON_CONTENT_EXPANSION='${P9K_CONTENT} %n 🤖'
+fi
+
 export LANG=en_US.UTF-8
 
 autoload -U +X bashcompinit && bashcompinit
